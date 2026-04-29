@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pricing Analytics</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --panel: #ffffff;
+      --panel-strong: #ffffff;
+      --text: #1f2430;
+      --muted: #6f7787;
+      --line: rgba(42, 79, 242, 0.16);
+      --accent: #2d50f2;
+      --accent-strong: #244ae5;
+      --accent-soft: rgba(45, 80, 242, 0.12);
+      --accent-2: #ffb165;
+      --positive: #1ea55b;
+      --danger: #ff4c4c;
+      --neutral-chip: #eef2ff;
+      --shadow: 0 16px 40px rgba(31, 36, 48, 0.08);
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", SegoeUI, Tahoma, Geneva, Verdana, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(45, 80, 242, 0.08), transparent 28%),
+        linear-gradient(180deg, #fafbff 0%, var(--bg) 100%);
+      min-height: 100vh;
+    }
+
+    .shell {
+      width: min(1400px, calc(100vw - 32px));
+      margin: 20px auto 32px;
+      padding: 18px;
+      background: rgba(255, 255, 255, 0.8);
+      border: 1px solid rgba(45, 80, 242, 0.08);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+    }
+
+    .topbar {
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 4px 8px 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand-lockup {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+    }
+
+    .brand-mark {
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+      background: var(--accent);
+      display: grid;
+      place-items: center;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.18);
+      flex-shrink: 0;
+    }
+
+    .brand-mark img {
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+      display: block;
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--accent);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 4vw, 3.6rem);
+      font-weight: 700;
+      line-height: 0.98;
+    }
+
+    .subtitle {
+      margin: 10px 0 0;
+      max-width: 720px;
+      color: var(--muted);
+      font-size: 0.98rem;
+      line-height: 1.5;
+    }
+
+    .top-meta {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      align-content: flex-start;
+    }
+
+    .meta-chip {
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: var(--neutral-chip);
+      border: 1px solid rgba(45, 80, 242, 0.1);
+      color: var(--muted);
+      font-size: 0.88rem;
+      white-space: nowrap;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr auto;
+      gap: 12px;
+      padding: 18px 8px 12px;
+      align-items: end;
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+    }
+
+    .field label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    select,
+    input[type="date"],
+    input[type="range"] {
+      width: 100%;
+    }
+
+    select,
+    input[type="date"] {
+      appearance: none;
+      border: 1px solid rgba(45, 80, 242, 0.16);
+      background: var(--panel-strong);
+      padding: 14px 16px;
+      border-radius: 14px;
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .tablist {
+      display: inline-flex;
+      gap: 8px;
+      background: var(--neutral-chip);
+      padding: 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(45, 80, 242, 0.1);
+    }
+
+    .tab {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 12px 16px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: background 160ms ease, color 160ms ease, transform 160ms ease;
+    }
+
+    .tab.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .tab:hover {
+      transform: translateY(-1px);
+    }
+
+    .panel {
+      display: none;
+      animation: rise 320ms ease;
+      padding: 12px 8px 8px;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .kpi {
+      background: var(--panel);
+      border: 1px solid rgba(45, 80, 242, 0.16);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 10px 22px rgba(36, 74, 229, 0.06);
+      min-height: 138px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 14px;
+      background: linear-gradient(90deg, var(--accent) 0%, var(--accent-strong) 100%);
+    }
+
+    .kpi h2,
+    .section h2 {
+      margin: 0;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .kpi strong {
+      display: block;
+      margin-top: 14px;
+      font-size: clamp(1.6rem, 2.8vw, 2.3rem);
+      line-height: 1;
+      font-weight: 700;
+    }
+
+    .delta {
+      margin-top: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+    }
+
+    .delta.positive { background: rgba(22, 101, 52, 0.08); color: var(--positive); }
+    .delta.negative { background: rgba(180, 35, 24, 0.08); color: var(--danger); }
+
+    .analytics-grid,
+    .sim-grid {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .section {
+      background: var(--panel);
+      border: 1px solid rgba(45, 80, 242, 0.16);
+      border-radius: calc(var(--radius) + 2px);
+      padding: 18px;
+      min-height: 220px;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .section-header p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      line-height: 1.45;
+      max-width: 60ch;
+      font-size: 0.92rem;
+    }
+
+    .chart-wrap {
+      width: 100%;
+      min-height: 280px;
+    }
+
+    svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .legend {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 14px;
+    }
+
+    .legend span::before {
+      content: "";
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 8px;
+      vertical-align: baseline;
+    }
+
+    .legend .teal::before { background: var(--accent); }
+    .legend .amber::before { background: var(--accent-2); }
+    .legend .slate::before { background: #6b7280; }
+
+    .list {
+      display: grid;
+      gap: 10px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .list li {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .list li:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .label {
+      font-weight: 600;
+    }
+
+    .support {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      line-height: 1.45;
+    }
+
+    .badge {
+      align-self: start;
+      padding: 8px 10px;
+      background: var(--neutral-chip);
+      border-radius: 999px;
+      color: var(--accent);
+      font-size: 0.84rem;
+      white-space: nowrap;
+    }
+
+    .sim-grid .section:first-child {
+      min-height: 440px;
+    }
+
+    .controls-inline {
+      display: grid;
+      gap: 14px;
+      margin: 6px 0 16px;
+    }
+
+    .slider-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .value-box {
+      min-width: 108px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--neutral-chip);
+      border: 1px solid rgba(45, 80, 242, 0.12);
+      text-align: right;
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(45, 80, 242, 0.18), rgba(45, 80, 242, 0.82));
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid #fff;
+      box-shadow: 0 2px 10px rgba(36, 74, 229, 0.2);
+      cursor: pointer;
+    }
+
+    .scenario-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .scenario-cell {
+      padding: 16px;
+      border-radius: 16px;
+      background: #f9fbff;
+      border: 1px solid rgba(45, 80, 242, 0.12);
+    }
+
+    .scenario-cell span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.84rem;
+      margin-bottom: 10px;
+    }
+
+    .scenario-cell strong {
+      font-size: 1.6rem;
+      line-height: 1;
+    }
+
+    .small-note {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 0.84rem;
+      line-height: 1.5;
+    }
+
+    .footer-note {
+      margin: 18px 8px 4px;
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    @media (max-width: 1100px) {
+      .controls,
+      .analytics-grid,
+      .sim-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .kpi-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 720px) {
+      .shell {
+        width: calc(100vw - 18px);
+        margin: 9px auto 18px;
+        padding: 12px;
+        border-radius: 22px;
+      }
+
+      .topbar {
+        align-items: start;
+        flex-direction: column;
+      }
+
+      .brand-lockup {
+        flex-direction: column;
+      }
+
+      .top-meta {
+        justify-content: start;
+      }
+
+      .kpi-strip,
+      .scenario-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .slider-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand-lockup">
+        <div class="brand-mark" aria-hidden="true">
+          <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTXJ_Qy2Wh2bWm2EqpIfJEGsbD1mMLWyBHy_Q&s" alt="" />
+        </div>
+        <div>
+          <p class="eyebrow">Pricing Analytics • Produto Interno de Pricing</p>
+          <h1>Pricing intelligence para monitorar, decidir e publicar.</h1>
+          <p class="subtitle">
+            Mock conceitual com duas frentes centrais: acompanhamento de KPIs e simulação de pricing por curva de elasticidade,
+            com leitura por cluster e janela temporal.
+          </p>
+        </div>
+      </div>
+      <div class="top-meta">
+        <div class="meta-chip" id="metaCluster">Cluster: Brasil Sul • Premium Presencial</div>
+        <div class="meta-chip" id="metaWindow">Janela: 2026-03-01 até 2026-04-29</div>
+      </div>
+    </header>
+
+    <section class="controls" aria-label="Filtros gerais">
+      <div class="field">
+        <label for="clusterFilter">Cluster</label>
+        <select id="clusterFilter"></select>
+      </div>
+      <div class="field">
+        <label for="startDate">Data inicial</label>
+        <input id="startDate" type="date" />
+      </div>
+      <div class="field">
+        <label for="endDate">Data final</label>
+        <input id="endDate" type="date" />
+      </div>
+      <div class="tablist" role="tablist" aria-label="Abas do dashboard">
+        <button class="tab active" data-tab="kpis" role="tab" aria-selected="true">Acompanhamento de KPIs</button>
+        <button class="tab" data-tab="simulation" role="tab" aria-selected="false">Simulação de Pricing</button>
+      </div>
+    </section>
+
+    <section id="panel-kpis" class="panel active" role="tabpanel">
+      <div class="kpi-strip">
+        <article class="kpi">
+          <h2>RPV</h2>
+          <strong id="kpiRpv">R$ 18,60</strong>
+          <span class="delta positive" id="deltaRpv">+8,1% vs. janela anterior</span>
+        </article>
+        <article class="kpi">
+          <h2>Conversão</h2>
+          <strong id="kpiConversion">3,9%</strong>
+          <span class="delta negative" id="deltaConversion">-0,2 p.p. vs. janela anterior</span>
+        </article>
+        <article class="kpi">
+          <h2>PEF Médio</h2>
+          <strong id="kpiPef">1,42</strong>
+          <span class="delta positive" id="deltaPef">+0,09 vs. janela anterior</span>
+        </article>
+        <article class="kpi">
+          <h2>Receita Projetada</h2>
+          <strong id="kpiRevenue">R$ 284 mil</strong>
+          <span class="delta positive" id="deltaRevenue">+11,4% vs. janela anterior</span>
+        </article>
+      </div>
+
+      <div class="analytics-grid">
+        <article class="section">
+          <div class="section-header">
+            <div>
+              <h2>Performance por período</h2>
+              <p>Leitura da combinação entre RPV, conversão e PEF para o cluster selecionado.</p>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <svg id="performanceChart" viewBox="0 0 760 320" aria-label="Gráfico de performance"></svg>
+          </div>
+          <div class="legend">
+            <span class="teal">RPV</span>
+            <span class="amber">Conversão</span>
+            <span class="slate">PEF médio</span>
+          </div>
+        </article>
+
+        <article class="section">
+          <div class="section-header">
+            <div>
+              <h2>Alertas e decisões</h2>
+              <p>Eventos que exigem leitura de negócio ou ação do time de Pricing e Dados.</p>
+            </div>
+          </div>
+          <ul class="list" id="alertsList"></ul>
+        </article>
+      </div>
+    </section>
+
+    <section id="panel-simulation" class="panel" role="tabpanel">
+      <div class="sim-grid">
+        <article class="section">
+          <div class="section-header">
+            <div>
+              <h2>Elasticidade por cluster</h2>
+              <p>Curva simulada com base no histórico para projetar como o cluster reage a alterações de PEF.</p>
+            </div>
+          </div>
+
+          <div class="controls-inline">
+            <div class="field">
+              <label for="pefSlider">PEF proposto</label>
+              <div class="slider-row">
+                <input id="pefSlider" type="range" min="1" max="2" step="0.01" />
+                <div class="value-box" id="sliderValue">1,42x</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <svg id="elasticityChart" viewBox="0 0 760 340" aria-label="Curva de elasticidade"></svg>
+          </div>
+
+          <p class="small-note">
+            A linha mostra o comportamento esperado do cluster com base em observações históricas e interpolação.
+            O ponto destacado representa o PEF escolhido para simulação.
+          </p>
+        </article>
+
+        <article class="section">
+          <div class="section-header">
+            <div>
+              <h2>Resultado projetado</h2>
+              <p>Resumo da hipótese de pricing para apoiar leitura de negócio antes de publicação.</p>
+            </div>
+          </div>
+
+          <div class="scenario-grid">
+            <div class="scenario-cell">
+              <span>Conversão estimada</span>
+              <strong id="simConversion">3,74%</strong>
+            </div>
+            <div class="scenario-cell">
+              <span>RPV estimado</span>
+              <strong id="simRpv">R$ 19,02</strong>
+            </div>
+            <div class="scenario-cell">
+              <span>Receita esperada</span>
+              <strong id="simRevenue">R$ 291 mil</strong>
+            </div>
+            <div class="scenario-cell">
+              <span>Impacto vs. baseline</span>
+              <strong id="simImpact">+2,3%</strong>
+            </div>
+          </div>
+
+          <ul class="list" id="scenarioNotes"></ul>
+        </article>
+      </div>
+    </section>
+
+    <p class="footer-note">
+      Mock de demonstração. Os números são ilustrativos e servem para comunicar o ciclo analítico do produto.
+    </p>
+  </main>
+
+  <script>
+    const dataset = {
+      "Brasil Sul • Premium Presencial": {
+        baseTuition: 320,
+        basePrice: 455,
+        kpis: { rpv: 18.6, conversion: 3.9, pef: 1.42, revenue: 284000, deltaRpv: 8.1, deltaConversion: -0.2, deltaPef: 0.09, deltaRevenue: 11.4 },
+        alerts: [
+          { title: "Elasticidade ainda positiva acima de 1,35x", detail: "O cluster manteve receita crescente sem queda abrupta de conversão até a última publicação.", badge: "oportunidade" },
+          { title: "Cluster com significância alta", detail: "A janela atual acumulou volume suficiente para novas recomendações com baixo risco estatístico.", badge: "confiança alta" },
+          { title: "PEF atual perto do teto recomendado", detail: "Acima de 1,58x a curva sugere perda acelerada de conversão e risco para rollout amplo.", badge: "guardrail" }
+        ],
+        trend: [
+          { label: "W1", rpv: 16.2, conversion: 4.2, pef: 1.2 },
+          { label: "W2", rpv: 16.8, conversion: 4.1, pef: 1.23 },
+          { label: "W3", rpv: 17.1, conversion: 4.0, pef: 1.26 },
+          { label: "W4", rpv: 17.6, conversion: 4.0, pef: 1.29 },
+          { label: "W5", rpv: 17.8, conversion: 3.9, pef: 1.32 },
+          { label: "W6", rpv: 18.1, conversion: 3.9, pef: 1.36 },
+          { label: "W7", rpv: 18.4, conversion: 3.8, pef: 1.39 },
+          { label: "W8", rpv: 18.6, conversion: 3.9, pef: 1.42 }
+        ],
+        elasticity: [
+          { pef: 1.0, conversion: 4.9 }, { pef: 1.1, conversion: 4.6 }, { pef: 1.2, conversion: 4.3 },
+          { pef: 1.3, conversion: 4.0 }, { pef: 1.4, conversion: 3.8 }, { pef: 1.5, conversion: 3.55 },
+          { pef: 1.6, conversion: 3.15 }, { pef: 1.7, conversion: 2.75 }, { pef: 1.8, conversion: 2.2 }, { pef: 1.9, conversion: 1.7 }
+        ],
+        notes: [
+          "A recomendação preserva rollout gradual porque a curva começa a inclinar mais fortemente acima de 1,55x.",
+          "O ganho de RPV é sustentado por maior captura no checkout, não apenas por volume.",
+          "A leitura deve ser mantida junto com grupo de controle estável."
+        ]
+      },
+      "Nordeste • EAD Ticket Médio": {
+        baseTuition: 240,
+        basePrice: 320,
+        kpis: { rpv: 14.9, conversion: 4.8, pef: 1.26, revenue: 231000, deltaRpv: 5.7, deltaConversion: 0.1, deltaPef: 0.05, deltaRevenue: 7.8 },
+        alerts: [
+          { title: "Cluster com espaço para testar aumento moderado", detail: "A curva indica perda suave de conversão até 1,35x e bom potencial incremental de receita.", badge: "teste sugerido" },
+          { title: "Oferta muito sensível a calendário", detail: "Resultados variam mais em semanas de campanha, exigindo leitura conjunta com sazonalidade.", badge: "contexto" },
+          { title: "Necessidade de monitorar campus outlier", detail: "Um subconjunto do cluster está puxando conversão para baixo nos últimos 10 dias.", badge: "monitorar" }
+        ],
+        trend: [
+          { label: "W1", rpv: 13.5, conversion: 5.0, pef: 1.12 },
+          { label: "W2", rpv: 13.7, conversion: 4.9, pef: 1.15 },
+          { label: "W3", rpv: 13.9, conversion: 4.9, pef: 1.18 },
+          { label: "W4", rpv: 14.1, conversion: 4.8, pef: 1.2 },
+          { label: "W5", rpv: 14.4, conversion: 4.8, pef: 1.22 },
+          { label: "W6", rpv: 14.6, conversion: 4.8, pef: 1.24 },
+          { label: "W7", rpv: 14.7, conversion: 4.7, pef: 1.25 },
+          { label: "W8", rpv: 14.9, conversion: 4.8, pef: 1.26 }
+        ],
+        elasticity: [
+          { pef: 1.0, conversion: 5.5 }, { pef: 1.1, conversion: 5.3 }, { pef: 1.2, conversion: 5.0 },
+          { pef: 1.3, conversion: 4.7 }, { pef: 1.4, conversion: 4.4 }, { pef: 1.5, conversion: 4.0 },
+          { pef: 1.6, conversion: 3.6 }, { pef: 1.7, conversion: 3.1 }, { pef: 1.8, conversion: 2.5 }, { pef: 1.9, conversion: 1.95 }
+        ],
+        notes: [
+          "Cluster com sensibilidade menor que a média histórica, o que permite testar incrementos mais graduais.",
+          "A leitura de desconto real precisa acompanhar o PEF para evitar distorções comerciais.",
+          "A simulação é mais confiável quando usada com janela de ao menos 21 dias."
+        ]
+      },
+      "Sudeste • Saúde Alta Demanda": {
+        baseTuition: 410,
+        basePrice: 585,
+        kpis: { rpv: 22.4, conversion: 3.3, pef: 1.5, revenue: 367000, deltaRpv: 9.4, deltaConversion: -0.3, deltaPef: 0.11, deltaRevenue: 13.9 },
+        alerts: [
+          { title: "Cluster com RPV líder no portfólio", detail: "A captura de receita é alta, mas a conversão já mostra queda acima da média recente.", badge: "atenção" },
+          { title: "Faixa ótima muito estreita", detail: "Entre 1,45x e 1,56x o cluster parece maximizar receita; fora disso a curva perde estabilidade.", badge: "janela ótima" },
+          { title: "Publicação recente em acompanhamento", detail: "Última versão ainda está dentro do período mínimo de observação para revisão ampla.", badge: "aguardar" }
+        ],
+        trend: [
+          { label: "W1", rpv: 19.0, conversion: 3.9, pef: 1.28 },
+          { label: "W2", rpv: 19.7, conversion: 3.8, pef: 1.34 },
+          { label: "W3", rpv: 20.3, conversion: 3.7, pef: 1.38 },
+          { label: "W4", rpv: 20.9, conversion: 3.6, pef: 1.42 },
+          { label: "W5", rpv: 21.5, conversion: 3.5, pef: 1.45 },
+          { label: "W6", rpv: 21.9, conversion: 3.4, pef: 1.47 },
+          { label: "W7", rpv: 22.2, conversion: 3.4, pef: 1.49 },
+          { label: "W8", rpv: 22.4, conversion: 3.3, pef: 1.5 }
+        ],
+        elasticity: [
+          { pef: 1.0, conversion: 4.2 }, { pef: 1.1, conversion: 4.05 }, { pef: 1.2, conversion: 3.9 },
+          { pef: 1.3, conversion: 3.7 }, { pef: 1.4, conversion: 3.5 }, { pef: 1.5, conversion: 3.28 },
+          { pef: 1.6, conversion: 2.9 }, { pef: 1.7, conversion: 2.4 }, { pef: 1.8, conversion: 1.95 }, { pef: 1.9, conversion: 1.45 }
+        ],
+        notes: [
+          "O cluster já opera próximo da melhor zona observada; mudanças devem ser pequenas e monitoradas.",
+          "A curva sugere captura alta de receita, mas com risco maior de erosão de conversão.",
+          "Mais importante preservar fallback e controle estável após publicação."
+        ]
+      }
+    };
+
+    const clusterFilter = document.getElementById("clusterFilter");
+    const startDate = document.getElementById("startDate");
+    const endDate = document.getElementById("endDate");
+    const pefSlider = document.getElementById("pefSlider");
+    const sliderValue = document.getElementById("sliderValue");
+    const tabs = [...document.querySelectorAll(".tab")];
+    const panels = {
+      kpis: document.getElementById("panel-kpis"),
+      simulation: document.getElementById("panel-simulation")
+    };
+
+    const formatCurrency = (value) =>
+      new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: value > 1000 ? 0 : 2 }).format(value);
+    const formatPercent = (value) => `${value.toFixed(2).replace(".", ",")}%`;
+    const formatPctPoint = (value) => `${value > 0 ? "+" : ""}${value.toFixed(1).replace(".", ",")} p.p. vs. janela anterior`;
+    const formatDecimal = (value) => value.toFixed(2).replace(".", ",");
+    const clusterNames = Object.keys(dataset);
+
+    clusterNames.forEach((name) => {
+      const option = document.createElement("option");
+      option.value = name;
+      option.textContent = name;
+      clusterFilter.appendChild(option);
+    });
+
+    startDate.value = "2026-03-01";
+    endDate.value = "2026-04-29";
+    clusterFilter.value = clusterNames[0];
+
+    function interpolateConversion(points, pef) {
+      const sorted = [...points].sort((a, b) => a.pef - b.pef);
+      if (pef <= sorted[0].pef) return sorted[0].conversion;
+      if (pef >= sorted[sorted.length - 1].pef) return sorted[sorted.length - 1].conversion;
+
+      for (let i = 0; i < sorted.length - 1; i++) {
+        const left = sorted[i];
+        const right = sorted[i + 1];
+        if (pef >= left.pef && pef <= right.pef) {
+          const ratio = (pef - left.pef) / (right.pef - left.pef);
+          return left.conversion + ratio * (right.conversion - left.conversion);
+        }
+      }
+      return sorted[0].conversion;
+    }
+
+    function computeProjection(cluster, pef) {
+      const conversion = interpolateConversion(cluster.elasticity, pef);
+      const checkoutPrice = cluster.baseTuition * pef;
+      const rpv = (checkoutPrice * conversion) / 100;
+      const visits = cluster.kpis.revenue / cluster.kpis.rpv;
+      const revenue = rpv * visits;
+      const baselineRpv = cluster.kpis.rpv;
+      const impact = ((rpv - baselineRpv) / baselineRpv) * 100;
+      return { conversion, checkoutPrice, rpv, revenue, impact };
+    }
+
+    function renderPerformanceChart(cluster) {
+      const svg = document.getElementById("performanceChart");
+      const width = 760;
+      const height = 320;
+      const padding = { top: 24, right: 24, bottom: 42, left: 42 };
+      const chartWidth = width - padding.left - padding.right;
+      const chartHeight = height - padding.top - padding.bottom;
+      const xs = cluster.trend.map((_, i) => padding.left + (i * chartWidth) / (cluster.trend.length - 1));
+      const rpvMax = Math.max(...cluster.trend.map((d) => d.rpv)) * 1.08;
+      const convMax = Math.max(...cluster.trend.map((d) => d.conversion)) * 1.08;
+      const pefMax = Math.max(...cluster.trend.map((d) => d.pef)) * 1.08;
+
+      const path = (values, max) =>
+        values
+          .map((d, i) => {
+            const x = xs[i];
+            const y = padding.top + chartHeight - (d / max) * chartHeight;
+            return `${i === 0 ? "M" : "L"} ${x.toFixed(2)} ${y.toFixed(2)}`;
+          })
+          .join(" ");
+
+      const yGrid = [0.25, 0.5, 0.75, 1].map((ratio) => padding.top + chartHeight - ratio * chartHeight);
+
+      svg.innerHTML = `
+        <rect x="0" y="0" width="${width}" height="${height}" rx="18" fill="transparent"></rect>
+        ${yGrid.map((y) => `<line x1="${padding.left}" y1="${y}" x2="${width - padding.right}" y2="${y}" stroke="rgba(45,80,242,0.10)" stroke-dasharray="4 8"/>`).join("")}
+        <line x1="${padding.left}" y1="${padding.top + chartHeight}" x2="${width - padding.right}" y2="${padding.top + chartHeight}" stroke="rgba(45,80,242,0.16)"/>
+        <path d="${path(cluster.trend.map((d) => d.rpv), rpvMax)}" fill="none" stroke="#2d50f2" stroke-width="4" stroke-linecap="round"/>
+        <path d="${path(cluster.trend.map((d) => d.conversion), convMax)}" fill="none" stroke="#ffb165" stroke-width="4" stroke-linecap="round"/>
+        <path d="${path(cluster.trend.map((d) => d.pef), pefMax)}" fill="none" stroke="#6b7280" stroke-width="4" stroke-linecap="round"/>
+        ${cluster.trend.map((d, i) => {
+          const dots = [
+            { value: d.rpv, max: rpvMax, color: "#2d50f2" },
+            { value: d.conversion, max: convMax, color: "#ffb165" },
+            { value: d.pef, max: pefMax, color: "#6b7280" }
+          ];
+          return dots.map(({ value, max, color }) => {
+            const y = padding.top + chartHeight - (value / max) * chartHeight;
+            return `<circle cx="${xs[i]}" cy="${y}" r="4.5" fill="${color}" />`;
+          }).join("");
+        }).join("")}
+        ${cluster.trend.map((d, i) => `<text x="${xs[i]}" y="${height - 12}" text-anchor="middle" fill="#5f6f68" font-size="12">${d.label}</text>`).join("")}
+      `;
+    }
+
+    function renderElasticityChart(cluster, selectedPef) {
+      const svg = document.getElementById("elasticityChart");
+      const width = 760;
+      const height = 340;
+      const padding = { top: 22, right: 24, bottom: 40, left: 48 };
+      const chartWidth = width - padding.left - padding.right;
+      const chartHeight = height - padding.top - padding.bottom;
+      const minPef = 1.0;
+      const maxPef = 1.9;
+      const minConv = Math.min(...cluster.elasticity.map((d) => d.conversion)) * 0.8;
+      const maxConv = Math.max(...cluster.elasticity.map((d) => d.conversion)) * 1.05;
+      const x = (value) => padding.left + ((value - minPef) / (maxPef - minPef)) * chartWidth;
+      const y = (value) => padding.top + chartHeight - ((value - minConv) / (maxConv - minConv)) * chartHeight;
+      const line = cluster.elasticity.map((p, i) => `${i === 0 ? "M" : "L"} ${x(p.pef).toFixed(2)} ${y(p.conversion).toFixed(2)}`).join(" ");
+      const projected = computeProjection(cluster, selectedPef);
+
+      svg.innerHTML = `
+        ${[0, 0.25, 0.5, 0.75, 1].map((ratio) => {
+          const gy = padding.top + chartHeight - ratio * chartHeight;
+          return `<line x1="${padding.left}" y1="${gy}" x2="${width - padding.right}" y2="${gy}" stroke="rgba(45,80,242,0.10)" stroke-dasharray="4 8"/>`;
+        }).join("")}
+        <line x1="${padding.left}" y1="${padding.top + chartHeight}" x2="${width - padding.right}" y2="${padding.top + chartHeight}" stroke="rgba(45,80,242,0.16)"/>
+        <path d="${line}" fill="none" stroke="#2d50f2" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        ${cluster.elasticity.map((point) => `<circle cx="${x(point.pef)}" cy="${y(point.conversion)}" r="5" fill="#2d50f2" opacity="0.9"></circle>`).join("")}
+        <line x1="${x(selectedPef)}" y1="${padding.top}" x2="${x(selectedPef)}" y2="${padding.top + chartHeight}" stroke="#ffb165" stroke-width="2" stroke-dasharray="6 8"/>
+        <circle cx="${x(selectedPef)}" cy="${y(projected.conversion)}" r="9" fill="#ffb165" stroke="#ffffff" stroke-width="4"></circle>
+        ${[1.0,1.2,1.4,1.6,1.8].map((tick) => `<text x="${x(tick)}" y="${height - 10}" text-anchor="middle" fill="#5f6f68" font-size="12">${tick.toFixed(1).replace(".", ",")}x</text>`).join("")}
+      `;
+    }
+
+    function updateAlerts(cluster) {
+      const alertsList = document.getElementById("alertsList");
+      alertsList.innerHTML = cluster.alerts.map((alert) => `
+        <li>
+          <div>
+            <span class="label">${alert.title}</span>
+            <span class="support">${alert.detail}</span>
+          </div>
+          <span class="badge">${alert.badge}</span>
+        </li>
+      `).join("");
+    }
+
+    function updateScenario(cluster, pef) {
+      const projection = computeProjection(cluster, pef);
+      sliderValue.textContent = `${formatDecimal(pef)}x`;
+      document.getElementById("simConversion").textContent = formatPercent(projection.conversion);
+      document.getElementById("simRpv").textContent = formatCurrency(projection.rpv);
+      document.getElementById("simRevenue").textContent = formatCurrency(projection.revenue);
+      document.getElementById("simImpact").textContent = `${projection.impact >= 0 ? "+" : ""}${projection.impact.toFixed(1).replace(".", ",")}%`;
+      document.getElementById("scenarioNotes").innerHTML = cluster.notes.map((note, idx) => `
+        <li>
+          <div>
+            <span class="label">${idx === 0 ? "Leitura principal" : idx === 1 ? "Impacto comercial" : "Recomendação operacional"}</span>
+            <span class="support">${note}</span>
+          </div>
+          <span class="badge">${idx === 0 ? "simulação" : idx === 1 ? "negócio" : "controle"}</span>
+        </li>
+      `).join("");
+      renderElasticityChart(cluster, pef);
+    }
+
+    function updateKpis(cluster) {
+      document.getElementById("kpiRpv").textContent = formatCurrency(cluster.kpis.rpv);
+      document.getElementById("kpiConversion").textContent = formatPercent(cluster.kpis.conversion);
+      document.getElementById("kpiPef").textContent = formatDecimal(cluster.kpis.pef);
+      document.getElementById("kpiRevenue").textContent = formatCurrency(cluster.kpis.revenue);
+
+      const deltaRpv = document.getElementById("deltaRpv");
+      deltaRpv.textContent = `${cluster.kpis.deltaRpv > 0 ? "+" : ""}${cluster.kpis.deltaRpv.toFixed(1).replace(".", ",")}% vs. janela anterior`;
+      deltaRpv.className = `delta ${cluster.kpis.deltaRpv >= 0 ? "positive" : "negative"}`;
+
+      const deltaConversion = document.getElementById("deltaConversion");
+      deltaConversion.textContent = formatPctPoint(cluster.kpis.deltaConversion);
+      deltaConversion.className = `delta ${cluster.kpis.deltaConversion >= 0 ? "positive" : "negative"}`;
+
+      const deltaPef = document.getElementById("deltaPef");
+      deltaPef.textContent = `${cluster.kpis.deltaPef > 0 ? "+" : ""}${formatDecimal(cluster.kpis.deltaPef)} vs. janela anterior`;
+      deltaPef.className = `delta ${cluster.kpis.deltaPef >= 0 ? "positive" : "negative"}`;
+
+      const deltaRevenue = document.getElementById("deltaRevenue");
+      deltaRevenue.textContent = `${cluster.kpis.deltaRevenue > 0 ? "+" : ""}${cluster.kpis.deltaRevenue.toFixed(1).replace(".", ",")}% vs. janela anterior`;
+      deltaRevenue.className = `delta ${cluster.kpis.deltaRevenue >= 0 ? "positive" : "negative"}`;
+    }
+
+    function refreshDashboard() {
+      const cluster = dataset[clusterFilter.value];
+      const activeStart = startDate.value;
+      const activeEnd = endDate.value;
+      document.getElementById("metaCluster").textContent = `Cluster: ${clusterFilter.value}`;
+      document.getElementById("metaWindow").textContent = `Janela: ${activeStart} até ${activeEnd}`;
+      updateKpis(cluster);
+      updateAlerts(cluster);
+      renderPerformanceChart(cluster);
+      pefSlider.value = cluster.kpis.pef.toFixed(2);
+      updateScenario(cluster, parseFloat(pefSlider.value));
+    }
+
+    clusterFilter.addEventListener("change", refreshDashboard);
+    startDate.addEventListener("change", refreshDashboard);
+    endDate.addEventListener("change", refreshDashboard);
+    pefSlider.addEventListener("input", () => updateScenario(dataset[clusterFilter.value], parseFloat(pefSlider.value)));
+
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        tabs.forEach((item) => {
+          item.classList.toggle("active", item === tab);
+          item.setAttribute("aria-selected", item === tab ? "true" : "false");
+        });
+        Object.entries(panels).forEach(([key, panel]) => panel.classList.toggle("active", key === tab.dataset.tab));
+      });
+    });
+
+    refreshDashboard();
+  </script>
+</body>
+</html>
